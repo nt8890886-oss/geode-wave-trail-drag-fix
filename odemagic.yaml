@@ -1,0 +1,19 @@
+workflows:
+  geode-ios:
+    name: Geode iOS
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Build mod
+        script: |
+          set -e
+          brew install geode-sdk/geode/geode-cli
+          git clone --branch v6.1.0 https://github.com/geode-sdk/geode "$HOME/geode-sdk"
+          export GEODE_SDK="$HOME/geode-sdk"
+          geode sdk install-binaries --platform ios
+          cmake -B build -DCMAKE_SYSTEM_NAME=iOS -DGEODE_TARGET_PLATFORM=iOS -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          cmake --build build --parallel
+    artifacts:
+      - build/**/*.geode
