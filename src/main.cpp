@@ -1,3 +1,4 @@
+// Modified from NyteLyte's original (GPL v3): updated for Geode 6 / GD 2.2091
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayerObject.hpp>
 #include <Geode/modify/PlayLayer.hpp>
@@ -42,8 +43,8 @@ class $modify(WTDFPlayerObject, PlayerObject) {
 
   static void onModify(auto& self) {
     Result res = self.setHookPriorityAfter("PlayerObject::update", "syzzi.click_between_frames");
-    if (!res && res != Err("Mod not found"))
-      log::error("Failed to set hook priority of PlayerObject::update.");
+    if (!res)
+      log::debug("Failed to set hook priority of PlayerObject::update.");
   }
 
   void resetObject() {
@@ -290,7 +291,12 @@ class $modify(WTDFPlayerObject, PlayerObject) {
     PlayerObject::doReversePlayer(state);
   }
 
+#ifdef GEODE_IS_WINDOWS
+  // ban khong tham so bi inline tren Windows, nen hook ban co CCPoint
+  void placeStreakPoint(CCPoint point) { if (!m_isDart || !m_gameLayer) PlayerObject::placeStreakPoint(point); }
+#else
   void placeStreakPoint() { if (!m_isDart || !m_gameLayer) PlayerObject::placeStreakPoint(); }
+#endif
 
   void toggleVisibility(bool state) {
     bool needsPoint = m_isHidden;
