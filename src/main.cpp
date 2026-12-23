@@ -54,11 +54,19 @@ class $modify(WTDFPlayerObject, PlayerObject) {
     PlayerObject::resetObject();
   }
 
+#ifdef GEODE_IS_IOS
+  // iOS khong co dia chi cho preSlopeCollision, nen dung ham va cham doc nay
+  void collidedWithSlopeInternal(float dt, GameObject* object, bool forced) {
+    PlayerObject::collidedWithSlopeInternal(dt, object, forced);
+    m_fields->collidedSlope = object;
+  }
+#else
   bool preSlopeCollision(float p0, GameObject* p1) {
     bool value = PlayerObject::preSlopeCollision(p0, p1);
     if (!value) m_fields->collidedSlope = p1;
     return value;
   }
+#endif
 
   void update(float deltaFactor) {
     m_fields->currentPos = getRealPosition();
